@@ -1,0 +1,92 @@
+﻿@model MYAcademy_IdentityEmail.ViewComponents.MessageLayoutStyleComponentPartial.SidebarViewModel
+@{
+    string Active(string action) => Model.ActiveAction == action ? "active" : "";
+}
+<!-- =====================================================
+     _Sidebar.cshtml
+     ===================================================== -->
+<aside class="app-sidebar" id="appSidebar">
+
+    <div class="sidebar-brand">
+        <!-- Logo: zarf + bildirim noktası -->
+        <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
+            <rect width="32" height="32" rx="8" fill="#4D7A5B" />
+            <rect x="7.5" y="10" width="17" height="12.5" rx="2" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
+            <path d="M8.5 11.5 L16 17 L23.5 11.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="24.5" cy="9.5" r="3.5" fill="#F0C9AE" stroke="#4D7A5B" stroke-width="1.5" />
+        </svg>
+        <div class="sidebar-brand-name">
+            Postane
+            <span class="sidebar-brand-tagline">Kurumsal E-posta</span>
+        </div>
+    </div>
+
+    <div class="sidebar-compose">
+        <a asp-controller="Message" asp-action="CreateMessage" class="btn-compose">
+            <i class="bi bi-pencil-square"></i>
+            Yeni Mesaj
+        </a>
+    </div>
+
+    <nav class="sidebar-nav">
+        <div class="sidebar-heading">Ana Menü</div>
+        <ul class="sidebar-menu">
+            <li>
+                <a asp-controller="Message" asp-action="Inbox" class="sidebar-link @Active("Inbox")">
+                    <i class="bi bi-inbox"></i>Gelen Kutusu
+                    @if (Model.InboxUnread > 0)
+                    {
+                        <span class="sidebar-count" id="sidebarUnreadCount">@Model.InboxUnread</span>
+                    }
+                </a>
+            </li>
+            <li><a asp-controller="Message" asp-action="Sendbox" class="sidebar-link @Active("Sendbox")"><i class="bi bi-send"></i>Gönderilenler</a></li>
+            <li>
+                <a asp-controller="Message" asp-action="Starred" class="sidebar-link @Active("Starred")">
+                    <i class="bi bi-star"></i>Yıldızlı Mesajlar
+                    @if (Model.Starred > 0)
+                    {
+                        <span class="sidebar-count">@Model.Starred</span>
+                    }
+                </a>
+            </li>
+            <li>
+                <a asp-controller="Message" asp-action="Trash" class="sidebar-link @Active("Trash")">
+                    <i class="bi bi-trash3"></i>Çöp Kutusu
+                    @if (Model.Trash > 0)
+                    {
+                        <span class="sidebar-count">@Model.Trash</span>
+                    }
+                </a>
+            </li>
+        </ul>
+
+        @if (Model.Categories.Any())
+        {
+            <div class="sidebar-heading">Etiketler</div>
+            <ul class="sidebar-menu">
+                @foreach (var c in Model.Categories)
+                {
+                    <li>
+                        <a asp-controller="Message" asp-action="Inbox" asp-route-categoryId="@c.CategoryID" class="sidebar-link">
+                            <i class="bi bi-tag-fill tag-work"></i>@c.CategoryName
+                        </a>
+                    </li>
+                }
+            </ul>
+        }
+
+        <div class="sidebar-heading">Hesap</div>
+        <ul class="sidebar-menu">
+            <li>
+                <form method="post" asp-controller="Login" asp-action="Logout" class="m-0">
+                    <button type="submit" class="sidebar-link w-100 border-0 bg-transparent text-start">
+                        <i class="bi bi-box-arrow-right"></i>Çıkış Yap
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </nav>
+</aside>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>

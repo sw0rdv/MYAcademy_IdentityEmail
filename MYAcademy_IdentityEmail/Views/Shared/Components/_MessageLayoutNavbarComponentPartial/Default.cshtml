@@ -1,0 +1,58 @@
+﻿@model MYAcademy_IdentityEmail.Entities.AppUser?
+@{
+    var fullName = Model == null ? "Misafir" : $"{Model.Name} {Model.SurName}".Trim();
+    if (string.IsNullOrWhiteSpace(fullName)) fullName = Model?.UserName ?? "Kullanıcı";
+    var parts = fullName.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+    var initials = parts.Length switch
+    {
+        0 => "?",
+        1 => parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpper(),
+        _ => (parts[0][0].ToString() + parts[^1][0]).ToUpper()
+    };
+    var email = Model?.Email ?? "";
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var searchAction = currentAction is "Sendbox" or "Starred" or "Trash" ? currentAction : "Inbox";
+}
+<header class="app-navbar">
+    <button type="button" class="icon-btn" id="sidebarToggle" aria-label="Menüyü aç/kapat">
+        <i class="bi bi-layout-sidebar"></i>
+    </button>
+
+    <form class="navbar-search" role="search" method="get" asp-controller="Message" asp-action="@searchAction">
+        <i class="bi bi-search"></i>
+        <input type="search" name="q" value="@Context.Request.Query["q"]" placeholder="Mesaj veya kişi ara…" aria-label="Genel arama">
+    </form>
+
+    <div class="navbar-actions">
+        <a asp-controller="Message" asp-action="CreateMessage" class="icon-btn" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Yeni mesaj" aria-label="Yeni mesaj">
+            <i class="bi bi-pencil-square"></i>
+        </a>
+
+        <span class="navbar-divider"></span>
+
+        <div class="dropdown">
+            <button type="button" class="user-toggle dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                <span class="user-avatar">@initials</span>
+                <span class="d-none d-md-block">
+                    <span class="user-name">@fullName</span>
+                    <span class="user-email">@email</span>
+                </span>
+                <i class="bi bi-chevron-down d-none d-md-inline"></i>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end">
+                <li class="dropdown-header-user">
+                    <span class="user-name">@fullName</span>
+                    <span class="user-email">@email</span>
+                </li>
+                <li><a class="dropdown-item" asp-controller="Message" asp-action="Inbox"><i class="bi bi-inbox"></i>Gelen Kutusu</a></li>
+                <li><a class="dropdown-item" asp-controller="Message" asp-action="Sendbox"><i class="bi bi-send"></i>Gönderilenler</a></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <form method="post" asp-controller="Login" asp-action="Logout" class="m-0">
+                        <button type="submit" class="dropdown-item item-logout"><i class="bi bi-box-arrow-right"></i>Çıkış Yap</button>
+                    </form>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>

@@ -1,0 +1,128 @@
+﻿<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    /* =========================================================
+       Arayüz etkileşimleri
+       Her sayfada tüm elemanlar bulunmayabilir; bu yüzden her blok
+       önce elemanın var olup olmadığını kontrol eder.
+       Kalıcı işlemler (okundu, sil, geri yükle...) sunucuya gönderilir.
+       ========================================================= */
+    (function () {
+        const $ = (id) => document.getElementById(id);
+
+        // Bootstrap tooltip'leri
+        document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach(el => new bootstrap.Tooltip(el));
+
+        // Sunucudan gelen bildirim (TempData)
+        const toastEl = $('appToast');
+        if (toastEl && toastEl.dataset.autoshow === 'true') {
+            new bootstrap.Toast(toastEl, { delay: 3000 }).show();
+        }
+
+        /* ---------- 1. Sidebar aç / kapat ---------- */
+        $('sidebarToggle')?.addEventListener('click', function () {
+            if (window.innerWidth < 992) {
+                document.body.classList.toggle('sidebar-open');
+            } else {
+                document.body.classList.toggle('sidebar-collapsed');
+            }
+        });
+        $('sidebarBackdrop')?.addEventListener('click', () => document.body.classList.remove('sidebar-open'));
+
+        /* ---------- Liste sayfaları (Inbox / Sendbox / Yıldızlı / Çöp) ---------- */
+        const mailList = $('mailList');
+        if (!mailList) return;
+
+        const selectAll = $('selectAll');
+        const inboxSearch = $('inboxSearch');
+        const inboxToolbar = $('inboxToolbar');
+        const selectionInfo = $('selectionInfo');
+        const mailEmpty = $('mailEmpty');
+        const bulkForm = $('bulkForm');
+        let activeFilter = 'all';
+
+        const getAllMails = () => Array.from(mailList.querySelectorAll('.mail-item'));
+        const getVisibleMails = () => getAllMails().filter(m => !m.hidden);
+        const getSelectedMails = () => getAllMails().filter(m => m.querySelector('.mail-check')?.checked);
+
+        /* ---------- 2. Filtreleme ve sayfa içi arama ---------- */
+        function applyFilters() {
+            const term = (inboxSearch?.value || '').trim().toLocaleLowerCase('tr');
+            let visibleCount = 0;
+
+            getAllMails().forEach(function (mail) {
+                let matchesFilter = true;
+                if (activeFilter === 'unread') matchesFilter = mail.dataset.read === 'false';
+
+                const text = (
+                    (mail.querySelector('.mail-sender')?.textContent || '') + ' ' +
+                    (mail.querySelector('.mail-subject')?.textContent || '') + ' ' +
+                    (mail.querySelector('.mail-preview')?.textContent || '')
+                ).toLocaleLowerCase('tr');
+
+                mail.hidden = !(matchesFilter && text.includes(term));
+                if (!mail.hidden) visibleCount++;
+            });
+
+            if (mailEmpty) mailEmpty.hidden = visibleCount > 0;
+            updateSelection();
+        }
+
+        document.querySelectorAll('.inbox-filter').forEach(function (button) {
+            button.addEventListener('click', function () {
+                document.querySelectorAll('.inbox-filter').forEach(b => b.classList.remove('active'));
+                button.classList.add('active');
+                activeFilter = button.dataset.filter;
+                applyFilters();
+            });
+        });
+        inboxSearch?.addEventListener('input', applyFilters);
+
+        /* ---------- 3. Seçim ve tümünü seç ---------- */
+        function updateSelection() {
+            const visible = getVisibleMails();
+            const selected = getSelectedMails();
+
+            getAllMails().forEach(m => m.classList.toggle('is-selected', !!m.querySelector('.mail-check')?.checked));
+
+            const allVisibleSelected = visible.length > 0 && visible.every(m => m.querySelector('.mail-check').checked);
+            if (selectAll) {
+                selectAll.checked = allVisibleSelected;
+                selectAll.indeterminate = selected.length > 0 && !allVisibleSelected;
+            }
+            inboxToolbar?.classList.toggle('has-selection', selected.length > 0);
+            if (selectionInfo) selectionInfo.textContent = selected.length > 0 ? selected.length + ' mesaj seçildi' : '';
+        }
+
+        selectAll?.addEventListener('change', function () {
+            getVisibleMails().forEach(m => m.querySelector('.mail-check').checked = selectAll.checked);
+            updateSelection();
+        });
+        mailList.addEventListener('change', e => {
+            if (e.target.classList.contains('mail-check')) updateSelection();
+        });
+
+        /* ---------- 4. Toplu işlemler: seçilenleri sunucuya gönder ---------- */
+        function submitBulk(operation, confirmText) {
+            const selected = getSelectedMails();
+            if (selected.length === 0 || !bulkForm) return;
+            if (confirmText && !confirm(confirmText.replace('{n}', selected.length))) return;
+
+            bulkForm.querySelector('[name="operation"]').value = operation;
+            bulkForm.querySelectorAll('input[name="ids"]').forEach(i => i.remove());
+            selected.forEach(function (mail) {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'ids';
+                input.value = mail.dataset.id;
+                bulkForm.appendChild(input);
+            });
+            bulkForm.submit();
+        }
+
+        document.querySelectorAll('[data-bulk]').forEach(function (btn) {
+            btn.addEventListener('click', () => submitBulk(btn.dataset.bulk, btn.dataset.confirm));
+        });
+
+        applyFilters();
+    })();
+</script>

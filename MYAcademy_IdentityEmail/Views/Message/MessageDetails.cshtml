@@ -1,0 +1,212 @@
+﻿@using System.Globalization
+@using MYAcademy_IdentityEmail.Entities
+@model Message
+
+@{
+    ViewData["Title"] = Model.Subject;
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+
+    var tr = new CultureInfo("tr-TR");
+
+    bool isReceiver = ViewBag.IsReceiver ?? false;
+    bool isTrashed = ViewBag.IsTrashed ?? false;
+
+    bool isStarred = isReceiver ? Model.IsStarredByReceiver : Model.IsStarredBySender;
+
+    var otherEmail = isReceiver ? Model.SenderEmail : Model.ReceiverEmail;
+}
+
+@functions {
+    private static readonly CultureInfo Tr = new CultureInfo("tr-TR");
+    private static readonly string[] AvatarClasses =
+        { "avatar-sage", "avatar-mist", "avatar-sand", "avatar-peach", "avatar-stone", "avatar-rose" };
+
+    public string PersonName(string? email)
+    {
+        if (string.IsNullOrWhiteSpace(email)) return "Bilinmeyen";
+        var local = email.Split('@')[0].Replace('.', ' ').Replace('_', ' ').Replace('-', ' ');
+        return Tr.TextInfo.ToTitleCase(local.ToLower(Tr));
+    }
+
+    public string Initials(string name)
+    {
+        var parts = name.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 0) return "?";
+        if (parts.Length == 1) return parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpper(Tr);
+        return (parts[0][0].ToString() + parts[^1][0]).ToUpper(Tr);
+    }
+
+    public string AvatarClass(string? email)
+    {
+        var sum = (email ?? "").Sum(c => (int)c);
+        return AvatarClasses[sum % AvatarClasses.Length];
+    }
+}
+
+<style>
+    .detail-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        padding: 10px 16px;
+        border-bottom: 1px solid var(--border-soft);
+    }
+    .detail-toolbar form { display: inline; margin: 0; }
+    .detail-toolbar .spacer { flex: 1; }
+    .detail-toolbar .is-starred i { color: #D4A017; }
+
+    .detail-head { padding: 24px 28px 0; }
+    .detail-subject {
+        margin: 0 0 18px;
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text);
+    }
+    .detail-people {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid var(--border-soft);
+    }
+    .detail-people .mail-avatar { flex-shrink: 0; width: 40px; height: 40px; font-size: 14px; }
+    .detail-people-info { flex: 1; min-width: 0; }
+    .detail-from { font-weight: 600; color: var(--text); }
+    .detail-email { font-size: 13px; color: var(--text-muted); }
+    .detail-to { margin-top: 2px; font-size: 13px; color: var(--text-2); }
+    .detail-date { flex-shrink: 0; font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+
+    .detail-body {
+        padding: 24px 28px 32px;
+        font-size: 15px;
+        line-height: 1.7;
+        color: var(--text-2);
+        white-space: pre-wrap;      
+        word-wrap: break-word;
+    }
+
+    .detail-actions {
+        display: flex;
+        gap: 10px;
+        padding: 0 28px 28px;
+    }
+    .detail-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 38px;
+        padding: 0 16px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--text-2);
+        font-size: 14px;
+        font-weight: 500;
+        text-decoration: none;
+        transition: background-color .15s, border-color .15s;
+    }
+    .detail-btn:hover { background: var(--surface-soft); border-color: #D3CDC1; color: var(--text); }
+    .detail-btn i { color: var(--text-muted); }
+
+    @@media (max-width: 575.98px) {
+        .detail-head, .detail-body { padding-left: 16px; padding-right: 16px; }
+        .detail-actions { padding: 0 16px 20px; flex-direction: column; }
+        .detail-date { display: none; }
+    }
+</style>
+
+<main class="inbox-container">
+
+    <section class="inbox-panel">
+
+        <!-- Araç çubuğu -->
+        <div class="detail-toolbar">
+            <a asp-action="@(isTrashed ? "Trash" : isReceiver ? "Inbox" : "Sendbox")" class="icon-btn" data-bs-toggle="tooltip" data-bs-title="Geri" aria-label="Geri">
+                <i class="bi bi-arrow-left"></i>
+            </a>
+
+            <span class="toolbar-divider"></span>
+
+            <form method="post" asp-action="ToggleStar" asp-route-id="@Model.MessageID">
+                <button type="submit" class="icon-btn @(isStarred ? "is-starred" : "")"
+                        data-bs-toggle="tooltip" data-bs-title="@(isStarred ? "Yıldızı kaldır" : "Yıldızla")"
+                        aria-label="@(isStarred ? "Yıldızı kaldır" : "Yıldızla")">
+                    <i class="bi @(isStarred ? "bi-star-fill" : "bi-star")"></i>
+                </button>
+            </form>
+
+            @if (isReceiver)
+            {
+                <form method="post" asp-action="MarkAsUnread" asp-route-id="@Model.MessageID">
+                    <button type="submit" class="icon-btn" data-bs-toggle="tooltip" data-bs-title="Okunmadı olarak işaretle" aria-label="Okunmadı olarak işaretle">
+                        <i class="bi bi-envelope"></i>
+                    </button>
+                </form>
+            }
+
+            @if (isTrashed)
+            {
+                <form method="post" asp-action="Bulk">
+                    <input type="hidden" name="operation" value="restore">
+                    <input type="hidden" name="ids" value="@Model.MessageID">
+                    <input type="hidden" name="returnAction" value="Trash">
+                    <button type="submit" class="icon-btn" data-bs-toggle="tooltip" data-bs-title="Geri yükle" aria-label="Geri yükle">
+                        <i class="bi bi-arrow-counterclockwise"></i>
+                    </button>
+                </form>
+            }
+            else
+            {
+                <form method="post" asp-action="MoveToTrash" asp-route-id="@Model.MessageID">
+                    <button type="submit" class="icon-btn" data-bs-toggle="tooltip" data-bs-title="Çöp kutusuna taşı" aria-label="Çöp kutusuna taşı">
+                        <i class="bi bi-trash3"></i>
+                    </button>
+                </form>
+            }
+
+            <span class="spacer"></span>
+
+            @if (!string.IsNullOrEmpty(Model.Category?.CategoryName))
+            {
+                <span class="mail-label">@Model.Category.CategoryName</span>
+            }
+        </div>
+
+        <!-- Başlık ve kişiler -->
+        <div class="detail-head">
+            <h1 class="detail-subject">@Model.Subject</h1>
+
+            <div class="detail-people">
+                <span class="mail-avatar @AvatarClass(Model.SenderEmail)">@Initials(PersonName(Model.SenderEmail))</span>
+
+                <div class="detail-people-info">
+                    <div>
+                        <span class="detail-from">@PersonName(Model.SenderEmail)</span>
+                        <span class="detail-email">&lt;@Model.SenderEmail&gt;</span>
+                    </div>
+                    <div class="detail-to">
+                        Kime: @PersonName(Model.ReceiverEmail) <span class="detail-email">&lt;@Model.ReceiverEmail&gt;</span>
+                    </div>
+                </div>
+
+                <time class="detail-date" datetime="@Model.SendDate.ToString("s")">
+                    @Model.SendDate.ToString("d MMMM yyyy, HH:mm", tr)
+                </time>
+            </div>
+        </div>
+
+        <div class="detail-body">@Model.MessageDetail</div>
+
+        <!-- Yanıtla / İlet (07. madde) -->
+        <div class="detail-actions">
+            <a asp-action="CreateMessage" asp-route-replyTo="@Model.MessageID" class="detail-btn">
+                <i class="bi bi-reply"></i> Yanıtla
+            </a>
+            <a asp-action="CreateMessage" asp-route-forward="@Model.MessageID" class="detail-btn">
+                <i class="bi bi-forward"></i> İlet
+            </a>
+        </div>
+
+    </section>
+</main>
