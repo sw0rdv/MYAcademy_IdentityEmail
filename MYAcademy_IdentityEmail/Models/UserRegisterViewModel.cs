@@ -28,6 +28,5 @@ namespace MYAcademy_IdentityEmail.Models
         [DataType(DataType.Password)]
         [Compare(nameof(Password), ErrorMessage = "Şifreler birbiriyle eşleşmiyor.")]
         public string ConfirmPassword { get; set; }
-
     }
 }

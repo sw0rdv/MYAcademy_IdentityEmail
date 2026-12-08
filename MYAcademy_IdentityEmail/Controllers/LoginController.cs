@@ -36,7 +36,6 @@ namespace MYAcademy_IdentityEmail.Controllers
                 true);
 
             if (result.IsLockedOut) {
-
                 ModelState.AddModelError("", "Çok fazla hatalı deneme yaptınız. Hesabınız 2 dakika kilitlendi, sonra tekrar deneyin.");
                 return View(userLoginViewModel);
             }
@@ -46,7 +45,6 @@ namespace MYAcademy_IdentityEmail.Controllers
                 ModelState.AddModelError("", "Giriş yapabilmek için önce e-posta adresinizi doğrulamalısınız.");
                 return View(userLoginViewModel);
             }
-
 
             if (result.Succeeded)
             {

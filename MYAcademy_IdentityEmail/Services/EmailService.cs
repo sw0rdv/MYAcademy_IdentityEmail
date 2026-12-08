@@ -82,7 +82,5 @@ namespace MYAcademy_IdentityEmail.Services
             await smtp.SendAsync(message);
             await smtp.DisconnectAsync(true);
         }
-
-       
     }
 }

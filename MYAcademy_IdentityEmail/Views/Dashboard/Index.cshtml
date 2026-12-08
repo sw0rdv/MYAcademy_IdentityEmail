@@ -1,0 +1,143 @@
+@model MYAcademy_IdentityEmail.Models.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    Layout = "~/Views/MessageLayout/Index.cshtml";
+    var cards = new[]
+    {
+        new { Title = "Gelen",       Value = Model.InboxCount,   Icon = "bi-inbox",         Action = "Inbox",   Tone = "sage"  },
+        new { Title = "Gönderilen",  Value = Model.SentCount,    Icon = "bi-send",          Action = "Sendbox", Tone = "mist"  },
+        new { Title = "Okunmamış",   Value = Model.UnreadCount,  Icon = "bi-envelope",      Action = "Inbox",   Tone = "peach" },
+        new { Title = "Yıldızlı",    Value = Model.StarredCount, Icon = "bi-star",          Action = "Starred", Tone = "sand"  },
+        new { Title = "Çöp Kutusu",  Value = Model.TrashCount,   Icon = "bi-trash3",        Action = "Trash",   Tone = "rose"  },
+    };
+    var weekIncoming = Model.IncomingPerDay.Sum();
+    var weekOutgoing = Model.OutgoingPerDay.Sum();
+}
+<style>
+    .dash-cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+        gap: 12px;
+        margin-bottom: 16px;
+    }
+    .dash-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        color: var(--text);
+        text-decoration: none;
+        transition: border-color .2s, box-shadow .25s var(--ease), transform .25s var(--ease);
+        animation: fadeUp .4s var(--ease) both;
+    }
+    .dash-card:hover { border-color: var(--brand-soft); box-shadow: 0 20px 40px -24px rgba(79, 70, 229, .45); color: var(--text); transform: translateY(-3px); }
+    .dash-card:nth-child(1) { animation-delay: .03s; }
+    .dash-card:nth-child(2) { animation-delay: .06s; }
+    .dash-card:nth-child(3) { animation-delay: .09s; }
+    .dash-card:nth-child(4) { animation-delay: .12s; }
+    .dash-card:nth-child(5) { animation-delay: .15s; }
+    .dash-icon {
+        width: 40px; height: 40px; flex: none;
+        display: grid; place-items: center;
+        border-radius: 12px; font-size: 18px;
+    }
+    .tone-sage  { background: var(--brand-soft);           color: var(--brand); }
+    .tone-mist  { background: var(--label-support-bg);    color: var(--label-support-text); }
+    .tone-peach { background: var(--accent-soft);          color: var(--accent); }
+    .tone-sand  { background: var(--label-invoice-bg);    color: var(--label-invoice-text); }
+    .tone-rose  { background: var(--label-important-bg);  color: var(--label-important-text); }
+    .dash-value { font-size: 24px; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .dash-label { font-size: 13px; color: var(--text-muted); }
+    .dash-chart-head {
+        display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+        gap: 8px; padding: 16px 16px 0;
+    }
+    .dash-chart-head h2 { font-size: 16px; font-weight: 600; margin: 0; }
+    .dash-chart-meta { font-size: 13px; color: var(--text-muted); }
+    .dash-chart-body { position: relative; height: 300px; padding: 8px 16px 16px; }
+</style>
+<main class="inbox-container">
+    <div class="inbox-header">
+        <div>
+            <h1 class="inbox-title">Dashboard</h1>
+            <p class="inbox-subtitle">Hesabınıza ait mesaj istatistikleri.</p>
+        </div>
+    </div>
+    <div class="dash-cards">
+        @foreach (var c in cards)
+        {
+            <a asp-controller="Message" asp-action="@c.Action" class="dash-card">
+                <span class="dash-icon tone-@c.Tone"><i class="bi @c.Icon"></i></span>
+                <span>
+                    <span class="dash-value d-block">@c.Value</span>
+                    <span class="dash-label">@c.Title</span>
+                </span>
+            </a>
+        }
+    </div>
+    <section class="inbox-panel">
+        <div class="dash-chart-head">
+            <h2>Son 7 günlük mesaj trafiği</h2>
+            <span class="dash-chart-meta">Bu hafta @weekIncoming gelen · @weekOutgoing giden</span>
+        </div>
+        <div class="dash-chart-body">
+            <canvas id="trafficChart" aria-label="Son 7 günde gelen ve giden mesaj sayıları" role="img"></canvas>
+        </div>
+    </section>
+</main>
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            const css = getComputedStyle(document.documentElement);
+            const token = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+            const incomingColor = token('--brand', '#4F46E5');
+            const outgoingColor = token('--accent', '#0891B2');
+            const gridColor = token('--border-soft', '#EDF1F6');
+            const mutedColor = token('--text-muted', '#64748B');
+            new Chart(document.getElementById('trafficChart'), {
+                type: 'line',
+                data: {
+                    labels: @Json.Serialize(Model.Days),
+                    datasets: [
+                        {
+                            label: 'Gelen',
+                            data: @Json.Serialize(Model.IncomingPerDay),
+                            borderColor: incomingColor,
+                            backgroundColor: incomingColor,
+                            borderWidth: 2,
+                            tension: 0.3,
+                            pointRadius: 3,
+                            pointHoverRadius: 5
+                        },
+                        {
+                            label: 'Giden',
+                            data: @Json.Serialize(Model.OutgoingPerDay),
+                            borderColor: outgoingColor,
+                            backgroundColor: outgoingColor,
+                            borderWidth: 2,
+                            tension: 0.3,
+                            pointRadius: 3,
+                            pointHoverRadius: 5
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { position: 'top', align: 'end', labels: { usePointStyle: true, boxWidth: 8, color: mutedColor } }
+                    },
+                    scales: {
+                        x: { grid: { display: false }, ticks: { color: mutedColor } },
+                        y: { beginAtZero: true, ticks: { precision: 0, color: mutedColor }, grid: { color: gridColor } }
+                    }
+                }
+            });
+        })();
+    </script>
+}

@@ -11,6 +11,5 @@ namespace MYAcademy_IdentityEmail.Entities
         public string? Description { get; set; }
         public int? ValidCode { get; set; }
         public DateTime? ValidCodeExpireAt { get; set; }
-
     }
 }

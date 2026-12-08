@@ -8,6 +8,5 @@ namespace MYAcademy_IdentityEmail.ViewComponents._MessageLayoutStyleComponentPar
         {
             return View();
         }
-    
     }
 }

@@ -1,47 +1,27 @@
 ﻿@{
     Layout = null;
 }
-
 <!DOCTYPE html>
 <html lang="tr">
-
 @await Component.InvokeAsync("_MessageLayoutStyleComponentPartial")
-
 <body>
-
     @await Component.InvokeAsync("_MessageLayoutSidebarComponentPartial")
-
-
-    <!-- =====================================================
-         _Layout.cshtml — ana alan
-         ===================================================== -->
     <div class="app-main">
-
-        <!-- =================================================
-             _Navbar.cshtml
-             ================================================= -->
         @await Component.InvokeAsync("_MessageLayoutNavbarComponentPartial")
-
-
-        <!-- =================================================
-             Inbox.cshtml
-             ================================================= -->
         @RenderBody()
     </div>
-
     @if (TempData["Success"] is string successMessage)
     {
         <div class="toast-container position-fixed bottom-0 end-0 p-3">
-            <div class="toast align-items-center text-bg-dark border-0" id="appToast" data-autoshow="true" role="status" aria-live="polite">
+            <div class="toast app-toast" id="appToast" data-autoshow="true" role="status" aria-live="polite">
                 <div class="d-flex">
-                    <div class="toast-body">@successMessage</div>
+                    <div class="toast-body"><i class="bi bi-check-circle-fill"></i>@successMessage</div>
                     <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Kapat"></button>
                 </div>
             </div>
         </div>
     }
-
-
     @await Component.InvokeAsync("_MessageLayoutScriptsComponentsPartial")
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

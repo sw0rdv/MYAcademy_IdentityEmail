@@ -6,88 +6,69 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Erişim Engellendi — Postane</title>
-
-    <!-- Yazı tipi: Inter (Türkçe karakter desteği için latin-ext dahil) -->
+    <link rel="icon" type="image/svg+xml" href="~/images/intramessage.svg">
+    <title>Erişim Engellendi — IntraMessage</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-
-    <!-- Bootstrap 5 ve Bootstrap Icons -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-
     <style>
-        /* =========================================================
-                   1. TEMA DEĞİŞKENLERİ  (diğer sayfalarla birebir aynı)
-                   ========================================================= */
         :root {
-            --app-bg: #F6F4EF;
+            --app-bg: #F4F6FB;
             --surface: #FFFFFF;
-            --surface-soft: #FBFAF7;
-            --border: #E3DED3;
-            --border-soft: #EEEAE2;
-            --text: #2A2925;
-            --text-2: #4F4C45;
-            --text-muted: #8A857B;
-            --sage: #9DBBA4;
-            --sage-strong: #4D7A5B;
-            --sage-hover: #436C50;
-            --sage-soft: #E1ECE3;
-            --sage-tint: #F1F6F2;
-            --peach: #F0C9AE;
-            --peach-strong: #B2643A;
-            --peach-soft: #FBEADF;
-            --radius: 8px;
-            --radius-sm: 6px;
+            --surface-soft: #F8FAFC;
+            --border: #E2E8F0;
+            --border-soft: #EDF1F6;
+            --text: #0F172A;
+            --text-2: #334155;
+            --text-muted: #64748B;
+            --brand-300: #A5B4FC;
+            --brand: #4F46E5;
+            --brand-hover: #4338CA;
+            --brand-soft: #E0E7FF;
+            --brand-tint: #EEF2FF;
+            --brand-gradient: linear-gradient(135deg, #6366F1 0%, #4F46E5 50%, #4338CA 100%);
+            --accent-300: #67E8F9;
+            --accent: #0891B2;
+            --accent-soft: #CFFAFE;
+            --radius: 12px;
+            --radius-sm: 8px;
+            --ease: cubic-bezier(.2, .8, .2, 1);
         }
-
-        /* =========================================================
-                   2. GENEL
-                   ========================================================= */
         * {
             box-sizing: border-box;
         }
-
         body {
             margin: 0;
             font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
             font-size: 14px;
             color: var(--text);
-            background: var(--app-bg);
+            background: var(--app-bg) radial-gradient(80% 60% at 50% 0%, rgba(99, 102, 241, .12) 0%, transparent 70%) no-repeat;
             -webkit-font-smoothing: antialiased;
         }
-
         a {
             color: inherit;
             text-decoration: none;
         }
-
-        /* =========================================================
-                   3. SAYFA YERLEŞİMİ
-                   ========================================================= */
         .error-page {
             display: flex;
             flex-direction: column;
             min-height: 100vh;
             padding: 28px 40px;
         }
-
-        /* Logo (diğer sayfalardaki ile aynı) */
         .brand {
             display: inline-flex;
             align-items: center;
             gap: 10px;
             align-self: flex-start;
         }
-
         .brand-name {
             font-size: 17px;
             font-weight: 700;
             letter-spacing: -0.02em;
             line-height: 1.1;
         }
-
         .brand-tagline {
             display: block;
             font-size: 11px;
@@ -95,7 +76,6 @@
             color: var(--text-muted);
             letter-spacing: 0;
         }
-
         .error-content {
             flex: 1;
             display: flex;
@@ -107,9 +87,8 @@
             margin: 0 auto;
             padding: 48px 0;
             text-align: center;
+            animation: fadeUp .5s var(--ease) both;
         }
-
-        /* "4 ✉ 4" görseli */
         .error-code {
             display: flex;
             align-items: center;
@@ -119,49 +98,45 @@
             font-weight: 700;
             line-height: 1;
             letter-spacing: -0.04em;
-            color: #CFE0D3;
+            color: #C7D2FE;
             user-select: none;
         }
-
         .error-code-icon {
             display: inline-flex;
             align-items: center;
             justify-content: center;
             width: 84px;
             height: 84px;
-            border: 1px solid #CFE0D3;
+            border: 1px solid #C7D2FE;
             border-radius: 50%;
             background: var(--surface);
-            color: var(--sage-strong);
+            color: var(--brand);
             font-size: 34px;
+            box-shadow: 0 12px 32px -12px rgba(79, 70, 229, .45);
+            animation: float 4s ease-in-out infinite;
         }
-
         .error-label {
             display: inline-block;
             margin-bottom: 12px;
             padding: 3px 10px;
             border-radius: 4px;
-            background: var(--sage-soft);
-            color: var(--sage-strong);
+            background: var(--brand-soft);
+            color: var(--brand);
             font-size: 12px;
             font-weight: 600;
         }
-
         .error-title {
             margin: 0;
             font-size: 24px;
             font-weight: 700;
             letter-spacing: -0.02em;
         }
-
         .error-text {
             margin: 10px 0 0;
             font-size: 15px;
             line-height: 1.6;
             color: var(--text-2);
         }
-
-        /* Butonlar (diğer sayfalarla aynı ölçüler) */
         .error-actions {
             display: flex;
             flex-wrap: wrap;
@@ -169,7 +144,6 @@
             gap: 10px;
             margin-top: 28px;
         }
-
         .btn-primary-app,
         .btn-outline-app {
             display: inline-flex;
@@ -181,44 +155,38 @@
             border-radius: var(--radius);
             font-size: 14px;
             white-space: nowrap;
-            transition: background-color .15s, border-color .15s, color .15s;
+            transition: background-color .15s, border-color .15s, color .15s, transform .2s var(--ease);
         }
-
         .btn-primary-app {
             border: 0;
-            background: var(--sage-strong);
+            background: var(--brand-gradient);
             color: #fff;
             font-weight: 600;
+            box-shadow: 0 8px 20px -8px rgba(79, 70, 229, .7);
         }
-
             .btn-primary-app:hover {
-                background: var(--sage-hover);
                 color: #fff;
+                transform: translateY(-1px);
             }
-
         .btn-outline-app {
             border: 1px solid var(--border);
             background: var(--surface);
             color: var(--text-2);
             font-weight: 500;
         }
-
             .btn-outline-app:hover {
                 background: var(--surface-soft);
-                border-color: #D3CDC1;
+                border-color: #CBD5E1;
                 color: var(--text);
             }
-
             .btn-outline-app i {
                 color: var(--text-muted);
             }
-
             .btn-primary-app:focus-visible,
             .btn-outline-app:focus-visible {
                 outline: none;
-                box-shadow: 0 0 0 3px var(--app-bg), 0 0 0 5px var(--sage);
+                box-shadow: 0 0 0 3px var(--app-bg), 0 0 0 5px var(--brand-300);
             }
-
         .back-link {
             display: inline-flex;
             align-items: center;
@@ -231,19 +199,15 @@
             font-weight: 500;
             color: var(--text-muted);
         }
-
             .back-link:hover {
                 color: var(--text);
             }
-
-        /* Yardımcı bağlantılar */
         .helpful-links {
             width: 100%;
             margin-top: 40px;
             padding-top: 20px;
             border-top: 1px solid var(--border);
         }
-
         .helpful-title {
             margin: 0 0 12px;
             font-size: 12px;
@@ -252,7 +216,6 @@
             text-transform: uppercase;
             color: var(--text-muted);
         }
-
         .helpful-list {
             display: flex;
             flex-wrap: wrap;
@@ -262,7 +225,6 @@
             padding: 0;
             list-style: none;
         }
-
             .helpful-list a {
                 display: inline-flex;
                 align-items: center;
@@ -275,79 +237,73 @@
                 color: var(--text-2);
                 transition: border-color .15s, color .15s;
             }
-
                 .helpful-list a:hover {
-                    border-color: var(--sage);
-                    color: var(--sage-strong);
+                    border-color: var(--brand-300);
+                    color: var(--brand);
                 }
-
             .helpful-list i {
                 color: var(--text-muted);
             }
-
             .helpful-list a:hover i {
-                color: var(--sage-strong);
+                color: var(--brand);
             }
-
         .error-footer {
             text-align: center;
             font-size: 12px;
             color: var(--text-muted);
         }
-
-
-        /* 403 için şeftali vurgu */
         .error-code.is-peach {
-            color: #F3D9C6;
+            color: #A5F3FC;
         }
-
             .error-code.is-peach .error-code-icon {
-                border-color: #F3D9C6;
-                color: var(--peach-strong);
+                border-color: #A5F3FC;
+                color: var(--accent);
             }
-
         .error-label.is-peach {
-            background: var(--peach-soft);
-            color: var(--peach-strong);
+            background: var(--accent-soft);
+            color: var(--accent);
         }
-
-        /* =========================================================
-                   4. RESPONSIVE
-                   ========================================================= */
+        @@keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: none; }
+        }
+        @@keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+        @@view-transition {
+            navigation: auto;
+        }
+        @@media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+        }
         @@media (max-width: 575.98px) {
             .error-page {
                 padding: 20px 16px;
             }
-
             .error-content {
                 padding: 32px 0;
             }
-
             .error-code {
                 font-size: 64px;
                 gap: 10px;
                 margin-bottom: 22px;
             }
-
             .error-code-icon {
                 width: 62px;
                 height: 62px;
                 font-size: 26px;
             }
-
             .error-title {
                 font-size: 20px;
             }
-
             .error-text {
                 font-size: 14px;
             }
-
             .error-actions {
                 flex-direction: column;
                 width: 100%;
             }
-
                 .error-actions a {
                     width: 100%;
                 }
@@ -355,37 +311,34 @@
     </style>
 </head>
 <body>
-
     <div class="error-page">
-
-        <a asp-controller="Home" asp-action="Index" class="brand" aria-label="Postane ana sayfa">
-            <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
-                <rect width="32" height="32" rx="8" fill="#4D7A5B" />
-                <rect x="7.5" y="10" width="17" height="12.5" rx="2" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
-                <path d="M8.5 11.5 L16 17 L23.5 11.5" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                <circle cx="24.5" cy="9.5" r="3.5" fill="#F0C9AE" stroke="#4D7A5B" stroke-width="1.5" />
+        <a asp-controller="Home" asp-action="Index" class="brand" aria-label="IntraMessage ana sayfa">
+            <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
+                <defs><linearGradient id="imGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6366F1" /><stop offset="1" stop-color="#4338CA" /></linearGradient></defs>
+                <rect width="40" height="40" rx="11" fill="url(#imGrad)" />
+                <path d="M14 9.5h12a5 5 0 0 1 5 5v6.5a5 5 0 0 1-5 5h-7.2l-5.1 4.1c-.6.5-1.5.1-1.5-.7V26A5 5 0 0 1 9 21v-6.5a5 5 0 0 1 5-5z" fill="#fff" />
+                <path d="M14.5 15l5.5 3.8 5.5-3.8" fill="none" stroke="#4F46E5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                <circle cx="30.5" cy="29.5" r="6.5" fill="#22D3EE" stroke="#4338CA" stroke-width="2" />
+                <rect x="28" y="29.2" width="5" height="3.6" rx=".9" fill="#0B1220" />
+                <path d="M29.1 29.2v-1.1a1.4 1.4 0 0 1 2.8 0v1.1" fill="none" stroke="#0B1220" stroke-width="1.1" />
             </svg>
             <span class="brand-name">
-                Postane
-                <span class="brand-tagline">Kurumsal E-posta</span>
+                Intra<span class="brand-accent">Message</span>
+                <span class="brand-tagline">Şirket içi güvenli mesajlaşma</span>
             </span>
         </a>
-
         <main class="error-content">
-
             <div class="error-code is-peach" aria-hidden="true">
                 <span>4</span>
                 <span class="error-code-icon"><i class="bi bi-shield-x"></i></span>
                 <span>3</span>
             </div>
-
             <span class="error-label is-peach">Hata 403</span>
             <h1 class="error-title">Bu sayfaya erişim yetkiniz yok</h1>
             <p class="error-text">
                 Giriş yaptınız, ancak hesabınızın bu sayfayı görüntüleme izni bulunmuyor.
                 Bir hata olduğunu düşünüyorsanız yöneticinizle iletişime geçin.
             </p>
-
             <div class="error-actions">
                 <a asp-controller="Message" asp-action="Inbox" class="btn-primary-app">
                     <i class="bi bi-inbox"></i>
@@ -396,25 +349,21 @@
                     Farklı Hesapla Giriş Yap
                 </a>
             </div>
-
             <button type="button" class="back-link" id="backButton">
                 <i class="bi bi-arrow-left"></i>
                 Önceki sayfaya dön
             </button>
-
             <nav class="helpful-links" aria-labelledby="helpfulTitle">
                 <h2 class="helpful-title" id="helpfulTitle">Şunlar işinize yarayabilir</h2>
                 <ul class="helpful-list">
                     <li><a asp-controller="Message" asp-action="CreateMessage"><i class="bi bi-pencil-square"></i>Yeni Mesaj</a></li>
                     <li><a asp-controller="Message" asp-action="Sendbox"><i class="bi bi-send"></i>Gönderilenler</a></li>
-                    <li><a href="#"><i class="bi bi-question-circle"></i>Yardım</a></li>
+                    <li><a asp-controller="Dashboard" asp-action="Index"><i class="bi bi-grid-1x2"></i>Dashboard</a></li>
                 </ul>
             </nav>
         </main>
-
-        <p class="error-footer mb-0">© @DateTime.Now.Year Postane · Kurumsal E-posta Yönetim Sistemi</p>
+        <p class="error-footer mb-0">© @DateTime.Now.Year IntraMessage · Şirket İçi Mesajlaşma Sistemi</p>
     </div>
-
     <script>
         const backButton = document.getElementById('backButton');
         if (window.history.length > 1) {

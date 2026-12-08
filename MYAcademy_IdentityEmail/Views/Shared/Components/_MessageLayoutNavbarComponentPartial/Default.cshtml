@@ -17,19 +17,16 @@
     <button type="button" class="icon-btn" id="sidebarToggle" aria-label="Menüyü aç/kapat">
         <i class="bi bi-layout-sidebar"></i>
     </button>
-
     <form class="navbar-search" role="search" method="get" asp-controller="Message" asp-action="@searchAction">
         <i class="bi bi-search"></i>
         <input type="search" name="q" value="@Context.Request.Query["q"]" placeholder="Mesaj veya kişi ara…" aria-label="Genel arama">
     </form>
-
     <div class="navbar-actions">
+        <span class="navbar-chip"><i class="bi bi-shield-check"></i>Şirket içi ağ</span>
         <a asp-controller="Message" asp-action="CreateMessage" class="icon-btn" data-bs-toggle="tooltip" data-bs-placement="bottom" data-bs-title="Yeni mesaj" aria-label="Yeni mesaj">
             <i class="bi bi-pencil-square"></i>
         </a>
-
         <span class="navbar-divider"></span>
-
         <div class="dropdown">
             <button type="button" class="user-toggle dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
                 <span class="user-avatar">@initials</span>

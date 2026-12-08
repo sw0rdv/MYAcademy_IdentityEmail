@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using MYAcademy_IdentityEmail.Context;
 using MYAcademy_IdentityEmail.Entities;
 using MYAcademy_IdentityEmail.Services;
 using System.Security.Cryptography;
@@ -10,13 +12,13 @@ namespace MYAcademy_IdentityEmail.Controllers
     {
         private readonly UserManager<AppUser> _userManager;
         private readonly IEmailService _emailService;
+        private readonly EmailContext _context;
 
-
-        public ConfirmMailController(UserManager<AppUser> userManager, IEmailService emailService)
+        public ConfirmMailController(UserManager<AppUser> userManager, IEmailService emailService, EmailContext context)
         {
             _userManager = userManager;
             _emailService = emailService;
-
+            _context = context;
         }
         [HttpGet]
         public IActionResult Index()
@@ -46,6 +48,18 @@ namespace MYAcademy_IdentityEmail.Controllers
             user.ValidCode = null;
             user.ValidCodeExpireAt = null;
             await _userManager.UpdateAsync(user);
+
+            var defaults = new[] { "İş", "Kişisel", "Önemli", "Eğitim", "Finans", "Diğer" };
+            foreach (var name in defaults)
+            {
+                _context.Categories.Add(new Category
+                {
+                    CategoryName = name,
+                    OwnerId = user.Id
+                });
+            }
+            await _context.SaveChangesAsync();
+
             return RedirectToAction("SignIn", "Login");
         }
 

@@ -30,7 +30,7 @@ public class RegisterController : Controller
     public async Task<IActionResult> SignUp(UserRegisterViewModel model)
     {
         if (!ModelState.IsValid)
-        { 
+        {
             return View(model);
         }
         int code = RandomNumberGenerator.GetInt32(100000, 1000000);
@@ -57,6 +57,4 @@ public class RegisterController : Controller
         TempData["Email"] = model.Email;
         return RedirectToAction("Index", "ConfirmMail");
     }
-
-
 }

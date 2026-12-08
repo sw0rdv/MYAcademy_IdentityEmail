@@ -38,7 +38,6 @@ namespace MYAcademy_IdentityEmail.Controllers
             return RedirectToAction("Index");
         }
 
-
         [HttpGet]
         public IActionResult ResetPassword(string email, string token)
         {
@@ -79,8 +78,5 @@ namespace MYAcademy_IdentityEmail.Controllers
 
             return View(model);
         }
-
-
-
     }
 }

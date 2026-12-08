@@ -119,6 +119,10 @@ namespace MYAcademy_IdentityEmail.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("OwnerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("CategoryID");
 
                     b.ToTable("Categories");
@@ -131,9 +135,6 @@ namespace MYAcademy_IdentityEmail.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("MessageID"));
-
-                    b.Property<int>("CategoryId")
-                        .HasColumnType("int");
 
                     b.Property<bool>("IsDeletedByReceiver")
                         .HasColumnType("bit");
@@ -160,12 +161,18 @@ namespace MYAcademy_IdentityEmail.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int?>("ReceiverCategoryId")
+                        .HasColumnType("int");
+
                     b.Property<string>("ReceiverEmail")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("SendDate")
                         .HasColumnType("datetime2");
+
+                    b.Property<int?>("SenderCategoryId")
+                        .HasColumnType("int");
 
                     b.Property<string>("SenderEmail")
                         .IsRequired()
@@ -177,7 +184,9 @@ namespace MYAcademy_IdentityEmail.Migrations
 
                     b.HasKey("MessageID");
 
-                    b.HasIndex("CategoryId");
+                    b.HasIndex("ReceiverCategoryId");
+
+                    b.HasIndex("SenderCategoryId");
 
                     b.ToTable("Messages");
                 });
@@ -317,13 +326,19 @@ namespace MYAcademy_IdentityEmail.Migrations
 
             modelBuilder.Entity("MYAcademy_IdentityEmail.Entities.Message", b =>
                 {
-                    b.HasOne("MYAcademy_IdentityEmail.Entities.Category", "Category")
-                        .WithMany("Messages")
-                        .HasForeignKey("CategoryId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.HasOne("MYAcademy_IdentityEmail.Entities.Category", "ReceiverCategory")
+                        .WithMany()
+                        .HasForeignKey("ReceiverCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
-                    b.Navigation("Category");
+                    b.HasOne("MYAcademy_IdentityEmail.Entities.Category", "SenderCategory")
+                        .WithMany()
+                        .HasForeignKey("SenderCategoryId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ReceiverCategory");
+
+                    b.Navigation("SenderCategory");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -375,11 +390,6 @@ namespace MYAcademy_IdentityEmail.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
-                });
-
-            modelBuilder.Entity("MYAcademy_IdentityEmail.Entities.Category", b =>
-                {
-                    b.Navigation("Messages");
                 });
 #pragma warning restore 612, 618
         }

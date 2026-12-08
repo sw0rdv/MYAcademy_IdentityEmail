@@ -6,7 +6,6 @@ namespace MYAcademy_IdentityEmail.Entities
     {
         public int CategoryID { get; set; }
         public string CategoryName { get; set; }
-        public List<Message> Messages { get; set; }
-        }
+        public string OwnerId { get; set; } = string.Empty;
     }
-
+    }

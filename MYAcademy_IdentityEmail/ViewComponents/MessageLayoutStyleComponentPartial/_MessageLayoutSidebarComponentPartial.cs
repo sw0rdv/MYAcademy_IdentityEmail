@@ -37,7 +37,6 @@ namespace MYAcademy_IdentityEmail.ViewComponents.MessageLayoutStyleComponentPart
             var email = user?.Email;
             if (email != null)
             {
-                // Sayaçlar, Inbox/Starred/Trash sayfalarındaki sorgularla birebir aynı koşulları kullanır
                 model.InboxUnread = await _context.Messages.CountAsync(x =>
                     x.ReceiverEmail == email && !x.IsRead && !x.IsTrashedByReceiver && !x.IsDeletedByReceiver);
 
@@ -50,7 +49,7 @@ namespace MYAcademy_IdentityEmail.ViewComponents.MessageLayoutStyleComponentPart
                  || (x.SenderEmail == email && x.IsTrashedBySender && !x.IsDeletedBySender));
             }
 
-            model.Categories = await _context.Categories.OrderBy(x => x.CategoryName).ToListAsync();
+            model.Categories = await _context.Categories.Where(x=>x.OwnerId == user.Id).OrderBy(x => x.CategoryName).ToListAsync();
             return View(model);
         }
     }

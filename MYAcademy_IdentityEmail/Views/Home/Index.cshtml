@@ -1,8 +1,709 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    Layout = null;
+    var signedIn = User.Identity?.IsAuthenticated == true;
 }
-
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
-</div>
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#4F46E5">
+    <title>IntraMessage — Şirket İçi Güvenli Mesajlaşma</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link rel="icon" type="image/svg+xml" href="~/images/intramessage.svg">
+    <link href="~/css/auth.css" rel="stylesheet" asp-append-version="true">
+    <style>
+        body {
+            background: var(--app-bg);
+        }
+        .landing-wrap {
+            width: 100%;
+            max-width: 1160px;
+            margin: 0 auto;
+            padding: 0 24px;
+        }
+        .landing-header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            background: rgba(244, 246, 251, .8);
+            backdrop-filter: saturate(180%) blur(12px);
+            border-bottom: 1px solid transparent;
+            transition: border-color .2s, background-color .2s;
+        }
+        .landing-header.is-scrolled {
+            border-bottom-color: var(--border);
+            background: rgba(255, 255, 255, .85);
+        }
+        .landing-nav {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            height: 72px;
+        }
+        .landing-links {
+            display: flex;
+            gap: 4px;
+            margin-left: auto;
+        }
+        .landing-links a {
+            padding: 8px 12px;
+            border-radius: var(--radius-sm);
+            color: var(--text-2);
+            font-weight: 500;
+            transition: background-color .15s, color .15s;
+        }
+        .landing-links a:hover {
+            background: var(--brand-tint);
+            color: var(--brand-hover);
+        }
+        .landing-actions {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-land {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            height: 42px;
+            padding: 0 18px;
+            border-radius: var(--radius);
+            font-weight: 600;
+            white-space: nowrap;
+            transition: transform .2s var(--ease), box-shadow .2s var(--ease), background-color .15s, border-color .15s;
+        }
+        .btn-land:active {
+            transform: scale(.98);
+        }
+        .btn-land-primary {
+            background: var(--brand-gradient);
+            color: #fff;
+            box-shadow: 0 10px 24px -10px rgba(79, 70, 229, .8), inset 0 1px 0 rgba(255, 255, 255, .18);
+        }
+        .btn-land-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 28px -10px rgba(79, 70, 229, .9), inset 0 1px 0 rgba(255, 255, 255, .18);
+        }
+        .btn-land-light {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--text);
+        }
+        .btn-land-light:hover {
+            border-color: var(--border-strong);
+            transform: translateY(-1px);
+        }
+        .btn-land-lg {
+            height: 50px;
+            padding: 0 24px;
+            font-size: 15px;
+        }
+        .hero {
+            position: relative;
+            padding: 72px 0 96px;
+            overflow: hidden;
+        }
+        .hero::before {
+            content: "";
+            position: absolute;
+            inset: -200px -200px auto;
+            height: 700px;
+            background: radial-gradient(50% 50% at 70% 40%, rgba(99, 102, 241, .22) 0%, transparent 70%), radial-gradient(40% 40% at 20% 30%, rgba(34, 211, 238, .14) 0%, transparent 70%);
+            pointer-events: none;
+        }
+        .hero-grid {
+            position: relative;
+            display: grid;
+            grid-template-columns: 1.05fr 1fr;
+            align-items: center;
+            gap: 56px;
+        }
+        .hero-copy {
+            animation: fadeUp .6s var(--ease) both;
+        }
+        .hero-title {
+            margin: 18px 0 0;
+            font-size: 54px;
+            font-weight: 800;
+            letter-spacing: -0.04em;
+            line-height: 1.05;
+        }
+        .hero-title span {
+            background: var(--brand-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .hero-text {
+            max-width: 520px;
+            margin: 20px 0 32px;
+            font-size: 18px;
+            line-height: 1.65;
+            color: var(--text-muted);
+        }
+        .hero-cta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .hero-note {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 28px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+        .hero-note span {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .hero-note i {
+            color: #059669;
+        }
+        .mock {
+            position: relative;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: var(--surface);
+            box-shadow: 0 40px 80px -32px rgba(15, 23, 42, .35);
+            overflow: hidden;
+            animation: fadeUp .7s .15s var(--ease) both;
+        }
+        .mock-bar {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            height: 42px;
+            padding: 0 16px;
+            border-bottom: 1px solid var(--border-soft);
+            background: var(--surface-soft);
+        }
+        .mock-bar i {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--border-strong);
+        }
+        .mock-bar span {
+            margin-left: auto;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: #D1FAE5;
+            color: #047857;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .mock-body {
+            display: grid;
+            grid-template-columns: 150px 1fr;
+            min-height: 320px;
+        }
+        .mock-side {
+            padding: 16px 12px;
+            background: #0B1220;
+        }
+        .mock-side b {
+            display: block;
+            height: 30px;
+            margin-bottom: 14px;
+            border-radius: 8px;
+            background: var(--brand-gradient);
+        }
+        .mock-side em {
+            display: block;
+            height: 10px;
+            margin: 12px 8px;
+            border-radius: 5px;
+            background: rgba(148, 163, 184, .22);
+        }
+        .mock-side em:nth-of-type(1) {
+            background: rgba(165, 180, 252, .6);
+        }
+        .mock-list {
+            padding: 8px 0;
+        }
+        .mock-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 18px;
+            border-bottom: 1px solid var(--border-soft);
+            animation: fadeUp .5s var(--ease) both;
+        }
+        .mock-row:nth-child(1) { animation-delay: .35s; }
+        .mock-row:nth-child(2) { animation-delay: .45s; }
+        .mock-row:nth-child(3) { animation-delay: .55s; }
+        .mock-row:nth-child(4) { animation-delay: .65s; }
+        .mock-avatar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .mock-text {
+            flex: 1;
+            min-width: 0;
+        }
+        .mock-text strong {
+            display: block;
+            font-size: 13px;
+        }
+        .mock-text small {
+            display: block;
+            overflow: hidden;
+            color: var(--text-muted);
+            font-size: 12px;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+        .mock-tag {
+            padding: 2px 8px;
+            border-radius: 999px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        .mock-float {
+            position: absolute;
+            right: -18px;
+            bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 14px;
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            background: var(--surface);
+            box-shadow: var(--shadow-lg, 0 24px 48px -16px rgba(15, 23, 42, .25));
+            font-size: 13px;
+            font-weight: 600;
+            animation: float 5s ease-in-out infinite;
+        }
+        .mock-float i {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 10px;
+            background: var(--accent-soft);
+            color: var(--accent);
+            font-size: 16px;
+        }
+        .section {
+            padding: 88px 0;
+        }
+        .section-alt {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+        .section-head {
+            max-width: 620px;
+            margin: 0 auto 48px;
+            text-align: center;
+        }
+        .section-title {
+            margin: 14px 0 0;
+            font-size: 36px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.15;
+        }
+        .section-text {
+            margin: 14px 0 0;
+            font-size: 16px;
+            line-height: 1.65;
+            color: var(--text-muted);
+        }
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+        }
+        .feature {
+            padding: 26px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: var(--surface);
+            transition: transform .25s var(--ease), box-shadow .25s var(--ease), border-color .25s;
+        }
+        .feature:hover {
+            transform: translateY(-4px);
+            border-color: var(--brand-soft);
+            box-shadow: 0 24px 48px -28px rgba(79, 70, 229, .45);
+        }
+        .feature-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 48px;
+            height: 48px;
+            margin-bottom: 18px;
+            border-radius: 14px;
+            background: var(--brand-tint);
+            color: var(--brand);
+            font-size: 22px;
+            transition: transform .3s var(--ease), background-color .3s, color .3s;
+        }
+        .feature:hover .feature-icon {
+            transform: rotate(-8deg) scale(1.06);
+            background: var(--brand);
+            color: #fff;
+        }
+        .feature h3 {
+            margin: 0 0 8px;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+        .feature p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-muted);
+        }
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+            counter-reset: step;
+        }
+        .step {
+            position: relative;
+            padding: 28px 26px 26px;
+            border-radius: 18px;
+            background: var(--app-bg);
+            counter-increment: step;
+        }
+        .step::before {
+            content: counter(step, decimal-leading-zero);
+            display: block;
+            margin-bottom: 14px;
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            background: var(--brand-gradient);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+        .step h3 {
+            margin: 0 0 6px;
+            font-size: 16px;
+            font-weight: 700;
+        }
+        .step p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.6;
+            color: var(--text-muted);
+        }
+        .cta-box {
+            position: relative;
+            padding: 56px;
+            border-radius: 28px;
+            background: #0B1220;
+            background-image: radial-gradient(60% 80% at 90% 0%, rgba(99, 102, 241, .5) 0%, transparent 60%), radial-gradient(50% 70% at 0% 100%, rgba(34, 211, 238, .25) 0%, transparent 70%);
+            color: #fff;
+            text-align: center;
+            overflow: hidden;
+        }
+        .cta-box h2 {
+            margin: 0;
+            font-size: 34px;
+            font-weight: 800;
+            letter-spacing: -0.03em;
+        }
+        .cta-box p {
+            max-width: 520px;
+            margin: 14px auto 28px;
+            font-size: 16px;
+            line-height: 1.65;
+            color: #94A3B8;
+        }
+        .cta-box .hero-cta {
+            justify-content: center;
+        }
+        .cta-box .btn-land-light {
+            border-color: rgba(148, 163, 184, .3);
+            background: rgba(255, 255, 255, .06);
+            color: #fff;
+        }
+        .landing-footer {
+            padding: 32px 0 40px;
+            font-size: 13px;
+            color: var(--text-faint);
+        }
+        .landing-footer .landing-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+        .reveal {
+            opacity: 0;
+            transform: translateY(16px);
+            transition: opacity .6s var(--ease), transform .6s var(--ease);
+        }
+        .reveal.is-visible {
+            opacity: 1;
+            transform: none;
+        }
+        @@media (max-width: 991.98px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+            }
+            .hero-title {
+                font-size: 42px;
+            }
+            .feature-grid,
+            .steps {
+                grid-template-columns: 1fr 1fr;
+            }
+            .landing-links {
+                display: none;
+            }
+            .landing-actions {
+                margin-left: auto;
+            }
+            .mock-float {
+                right: 12px;
+            }
+        }
+        @@media (max-width: 640px) {
+            .landing-wrap {
+                padding: 0 16px;
+            }
+            .hero {
+                padding: 40px 0 64px;
+            }
+            .hero-title {
+                font-size: 34px;
+            }
+            .hero-text {
+                font-size: 16px;
+            }
+            .feature-grid,
+            .steps {
+                grid-template-columns: 1fr;
+            }
+            .section {
+                padding: 64px 0;
+            }
+            .section-title,
+            .cta-box h2 {
+                font-size: 26px;
+            }
+            .cta-box {
+                padding: 40px 20px;
+            }
+            .mock-body {
+                grid-template-columns: 1fr;
+            }
+            .mock-side {
+                display: none;
+            }
+            .landing-actions .btn-land-light,
+            .brand-tagline {
+                display: none;
+            }
+        }
+        @@media (prefers-reduced-motion: reduce) {
+            .reveal {
+                opacity: 1;
+                transform: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="landing-header" id="landingHeader">
+        <div class="landing-wrap landing-nav">
+            <a asp-controller="Home" asp-action="Index" class="brand" aria-label="IntraMessage ana sayfa">
+                <svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true">
+                    <defs><linearGradient id="imGrad" x1="0" y1="0" x2="40" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#6366F1" /><stop offset="1" stop-color="#4338CA" /></linearGradient></defs>
+                    <rect width="40" height="40" rx="11" fill="url(#imGrad)" />
+                    <path d="M14 9.5h12a5 5 0 0 1 5 5v6.5a5 5 0 0 1-5 5h-7.2l-5.1 4.1c-.6.5-1.5.1-1.5-.7V26A5 5 0 0 1 9 21v-6.5a5 5 0 0 1 5-5z" fill="#fff" />
+                    <path d="M14.5 15l5.5 3.8 5.5-3.8" fill="none" stroke="#4F46E5" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="30.5" cy="29.5" r="6.5" fill="#22D3EE" stroke="#4338CA" stroke-width="2" />
+                    <rect x="28" y="29.2" width="5" height="3.6" rx=".9" fill="#0B1220" />
+                    <path d="M29.1 29.2v-1.1a1.4 1.4 0 0 1 2.8 0v1.1" fill="none" stroke="#0B1220" stroke-width="1.1" />
+                </svg>
+                <span class="brand-name">
+                    Intra<span class="brand-accent">Message</span>
+                    <span class="brand-tagline">Şirket içi güvenli mesajlaşma</span>
+                </span>
+            </a>
+            <nav class="landing-links" aria-label="Sayfa bölümleri">
+                <a href="#ozellikler">Özellikler</a>
+                <a href="#nasil-calisir">Nasıl çalışır?</a>
+                <a href="#guvenlik">Güvenlik</a>
+            </nav>
+            <div class="landing-actions">
+                @if (signedIn)
+                {
+                    <a asp-controller="Dashboard" asp-action="Index" class="btn-land btn-land-primary"><i class="bi bi-grid-1x2"></i>Uygulamaya Git</a>
+                }
+                else
+                {
+                    <a asp-controller="Login" asp-action="SignIn" class="btn-land btn-land-light">Giriş Yap</a>
+                    <a asp-controller="Register" asp-action="SignUp" class="btn-land btn-land-primary">Hesap Oluştur</a>
+                }
+            </div>
+        </div>
+    </header>
+    <main>
+        <section class="hero">
+            <div class="landing-wrap hero-grid">
+                <div class="hero-copy">
+                    <span class="auth-label"><i class="bi bi-shield-lock-fill"></i>Yalnızca şirket içi · Dış e-posta yok</span>
+                    <h1 class="hero-title">Şirket içi yazışmalar, <span>şirketin içinde kalır.</span></h1>
+                    <p class="hero-text">IntraMessage, ekibinizin yalnızca kendi arasında mesajlaştığı kapalı devre bir iletişim platformudur. Dışarıdan mesaj gelmez, dışarıya mesaj gitmez.</p>
+                    <div class="hero-cta">
+                        @if (signedIn)
+                        {
+                            <a asp-controller="Message" asp-action="Inbox" class="btn-land btn-land-primary btn-land-lg"><i class="bi bi-inbox"></i>Gelen Kutusuna Git</a>
+                            <a asp-controller="Message" asp-action="CreateMessage" class="btn-land btn-land-light btn-land-lg"><i class="bi bi-pencil-square"></i>Yeni Mesaj</a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Register" asp-action="SignUp" class="btn-land btn-land-primary btn-land-lg">Hemen Başla <i class="bi bi-arrow-right"></i></a>
+                            <a asp-controller="Login" asp-action="SignIn" class="btn-land btn-land-light btn-land-lg"><i class="bi bi-box-arrow-in-right"></i>Giriş Yap</a>
+                        }
+                    </div>
+                    <div class="hero-note">
+                        <span><i class="bi bi-check-circle-fill"></i>E-posta doğrulamalı hesaplar</span>
+                        <span><i class="bi bi-check-circle-fill"></i>Kişisel etiketler</span>
+                        <span><i class="bi bi-check-circle-fill"></i>Anlık istatistikler</span>
+                    </div>
+                </div>
+                <div class="mock" aria-hidden="true">
+                    <div class="mock-bar"><i></i><i></i><i></i><span><i class="bi bi-shield-check"></i>Şirket içi ağ</span></div>
+                    <div class="mock-body">
+                        <div class="mock-side"><b></b><em></em><em></em><em></em><em></em><em></em></div>
+                        <div class="mock-list">
+                            <div class="mock-row">
+                                <span class="mock-avatar" style="background:#E0E7FF;color:#4338CA">AD</span>
+                                <span class="mock-text"><strong>Ayşe Demir</strong><small>Haftalık toplantı notları paylaşıldı</small></span>
+                                <span class="mock-tag" style="background:#E0E7FF;color:#4338CA">İş</span>
+                            </div>
+                            <div class="mock-row">
+                                <span class="mock-avatar" style="background:#CFFAFE;color:#0E7490">MK</span>
+                                <span class="mock-text"><strong>Mehmet Kaya</strong><small>Bütçe taslağını inceleyebilir misin?</small></span>
+                                <span class="mock-tag" style="background:#FEF3C7;color:#B45309">Finans</span>
+                            </div>
+                            <div class="mock-row">
+                                <span class="mock-avatar" style="background:#FCE7F3;color:#BE185D">ZY</span>
+                                <span class="mock-text"><strong>Zeynep Yıldız</strong><small>Eğitim takvimi güncellendi</small></span>
+                                <span class="mock-tag" style="background:#D1FAE5;color:#047857">Eğitim</span>
+                            </div>
+                            <div class="mock-row">
+                                <span class="mock-avatar" style="background:#FEE2E2;color:#B91C1C">CA</span>
+                                <span class="mock-text"><strong>Can Aydın</strong><small>Sunum dosyasını son haline getirdim</small></span>
+                                <span class="mock-tag" style="background:#FEE2E2;color:#B91C1C">Önemli</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mock-float"><i class="bi bi-lock-fill"></i>Dış adreslere gönderim kapalı</div>
+                </div>
+            </div>
+        </section>
+        <section class="section section-alt" id="ozellikler">
+            <div class="landing-wrap">
+                <div class="section-head reveal">
+                    <span class="auth-label"><i class="bi bi-stars"></i>Özellikler</span>
+                    <h2 class="section-title">Ekip içi iletişim için ihtiyacınız olan her şey</h2>
+                    <p class="section-text">Sade, hızlı ve güvenli. Tüm yazışmalarınızı tek bir yerden yönetin.</p>
+                </div>
+                <div class="feature-grid">
+                    <div class="feature reveal"><span class="feature-icon"><i class="bi bi-shield-lock"></i></span><h3>Kapalı devre iletişim</h3><p>Mesajlar yalnızca IntraMessage'a kayıtlı şirket çalışanları arasında dolaşır.</p></div>
+                    <div class="feature reveal"><span class="feature-icon"><i class="bi bi-tags"></i></span><h3>Kişisel etiketler</h3><p>Her kullanıcı kendi etiketlerini oluşturur, mesajlarını dilediği gibi düzenler.</p></div>
+                    <div class="feature reveal"><span class="feature-icon"><i class="bi bi-grid-1x2"></i></span><h3>Dashboard</h3><p>Gelen, giden, okunmamış mesajlar ve son 7 günün trafiği tek ekranda.</p></div>
+                    <div class="feature reveal"><span class="feature-icon"><i class="bi bi-star"></i></span><h3>Yıldız ve çöp kutusu</h3><p>Önemli mesajları yıldızlayın, gereksizleri çöp kutusuna taşıyın ya da geri yükleyin.</p></div>
+                    <div class="feature reveal"><span class="feature-icon"><i class="bi bi-reply-all"></i></span><h3>Yanıtla ve ilet</h3><p>Önceki yazışmayı alıntılayarak tek tıkla yanıtlayın veya bir ekip arkadaşınıza iletin.</p></div>
+                    <div class="feature reveal"><span class="feature-icon"><i class="bi bi-patch-check"></i></span><h3>Doğrulanmış hesaplar</h3><p>Her hesap, e-postasına gelen tek kullanımlık kodla doğrulanmadan açılmaz.</p></div>
+                </div>
+            </div>
+        </section>
+        <section class="section" id="nasil-calisir">
+            <div class="landing-wrap">
+                <div class="section-head reveal">
+                    <span class="auth-label"><i class="bi bi-signpost-split"></i>Nasıl çalışır?</span>
+                    <h2 class="section-title">Üç adımda yazışmaya başlayın</h2>
+                </div>
+                <div class="steps">
+                    <div class="step reveal"><h3>Hesabınızı oluşturun</h3><p>Şirket e-posta adresinizle birkaç bilgi girerek kaydolun.</p></div>
+                    <div class="step reveal"><h3>E-postanızı doğrulayın</h3><p>Adresinize gelen 6 haneli kodu girin, hesabınız açılsın.</p></div>
+                    <div class="step reveal"><h3>Ekibinizle yazışın</h3><p>Kayıtlı ekip arkadaşlarınıza güvenle mesaj gönderin.</p></div>
+                </div>
+            </div>
+        </section>
+        <section class="section" id="guvenlik" style="padding-top:0">
+            <div class="landing-wrap">
+                <div class="cta-box reveal">
+                    <span class="auth-label" style="background:rgba(99,102,241,.18);border-color:rgba(165,180,252,.25);color:#C7D2FE"><i class="bi bi-lock-fill"></i>Güvenlik</span>
+                    <h2>Dış dünyaya kapalı, ekibinize açık</h2>
+                    <p>IntraMessage dışarıdan e-posta kabul etmez ve şirket dışındaki adreslere mesaj gönderemez. Yazışmalarınız her zaman şirketin içinde kalır.</p>
+                    <div class="hero-cta">
+                        @if (signedIn)
+                        {
+                            <a asp-controller="Dashboard" asp-action="Index" class="btn-land btn-land-primary btn-land-lg"><i class="bi bi-grid-1x2"></i>Uygulamaya Git</a>
+                        }
+                        else
+                        {
+                            <a asp-controller="Register" asp-action="SignUp" class="btn-land btn-land-primary btn-land-lg">Hesap Oluştur</a>
+                            <a asp-controller="Login" asp-action="SignIn" class="btn-land btn-land-light btn-land-lg">Giriş Yap</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer class="landing-footer">
+        <div class="landing-wrap">
+            <span>© @DateTime.Now.Year IntraMessage · Şirket İçi Mesajlaşma Sistemi</span>
+            <span><i class="bi bi-shield-lock"></i> Kapalı devre iletişim</span>
+        </div>
+    </footer>
+    <script>
+        (function () {
+            const header = document.getElementById('landingHeader');
+            const onScroll = () => header.classList.toggle('is-scrolled', window.scrollY > 8);
+            window.addEventListener('scroll', onScroll, { passive: true });
+            onScroll();
+            const items = document.querySelectorAll('.reveal');
+            if (!('IntersectionObserver' in window)) {
+                items.forEach(el => el.classList.add('is-visible'));
+                return;
+            }
+            const observer = new IntersectionObserver(entries => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: .15 });
+            items.forEach((el, i) => {
+                el.style.transitionDelay = (i % 3) * 80 + 'ms';
+                observer.observe(el);
+            });
+        })();
+    </script>
+</body>
+</html>
